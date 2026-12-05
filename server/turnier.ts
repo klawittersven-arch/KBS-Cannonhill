@@ -144,7 +144,7 @@ export class Turnier extends DurableObject<Env> {
     } else {
       const name = normalisiereName(n.vorname, n.initial);
       // Gleicher Name schon im Raum (anderes Handy, anderer Browser …)? Neue Handy-Seiten (frage) fragen
-      // „Bist du das?“ – Ja (bestaetigt) → dieses Handy übernimmt den vorhandenen Eintrag, auch im gesperrten Raum.
+      // „Sind Sie das?“ – Ja (bestaetigt) → dieses Handy übernimmt den vorhandenen Eintrag, auch im gesperrten Raum.
       const klein = name?.toLocaleLowerCase('de');
       const gleich = name && n.frage === true ? [...this.spieler.values()].find((s) => s.name.toLocaleLowerCase('de') === klein) : undefined;
       if (gleich && n.bestaetigt !== true) {
@@ -158,9 +158,9 @@ export class Turnier extends DurableObject<Env> {
         spieler.ws = ws;
         sende(ws, { typ: 'uebernommen', id: spieler.id });
       } else {
-        if (this.gesperrt) return this.lehneAb(ws, 'Der Raum ist gesperrt. Frag deine Lehrkraft.');
+        if (this.gesperrt) return this.lehneAb(ws, 'Der Raum ist gesperrt. Fragen Sie Ihre Lehrkraft.');
         if (this.spieler.size >= MAX_SPIELER) return this.lehneAb(ws, 'Der Raum ist voll.');
-        if (!name) return this.lehneAb(ws, 'Bitte deinen Vornamen eingeben (nur Buchstaben).');
+        if (!name) return this.lehneAb(ws, 'Bitte Ihren Vornamen eingeben (nur Buchstaben).');
         spieler = { id, nr: this.naechsteNr++, name: this.eindeutigerName(name), ws };
         this.spieler.set(id, spieler);
       }

@@ -55,10 +55,10 @@ $('anmelde-form').addEventListener('submit', (ereignis) => {
   const initial = $('feld-initial').value.trim();
   const fehler = $('anmelde-fehler');
   if (!/^\d{4}$/.test(raum)) return void (fehler.textContent = 'Der Raumcode hat 4 Ziffern – er steht am Beamer.');
-  if (!NAME_MUSTER.test(vorname)) return void (fehler.textContent = 'Bitte deinen Vornamen eingeben (nur Buchstaben).');
+  if (!NAME_MUSTER.test(vorname)) return void (fehler.textContent = 'Bitte Ihren Vornamen eingeben (nur Buchstaben).');
   // Anfangsbuchstabe freiwillig – nötig nur, wenn es den Vornamen schon gibt (dann fragt der Server nach)
   if (initial && !/^\p{L}$/u.test(initial)) return void (fehler.textContent = 'Vom Nachnamen bitte nur den ersten Buchstaben.');
-  if (!initial && vorname.length < 2) return void (fehler.textContent = 'Bitte deinen Vornamen eingeben (nur Buchstaben).');
+  if (!initial && vorname.length < 2) return void (fehler.textContent = 'Bitte Ihren Vornamen eingeben (nur Buchstaben).');
   $('namensfrage')?.remove();
   fehler.textContent = '';
   if (raum !== zustand.raum) {
@@ -109,7 +109,7 @@ function zeigeNamensfrage(name) {
   box.id = 'namensfrage';
   box.className = 'namensfrage';
   const text = document.createElement('p');
-  text.textContent = `„${name}“ ist schon dabei. Bist du das – zum Beispiel auf einem anderen Handy oder in einem anderen Browser?`;
+  text.textContent = `„${name}“ ist schon dabei. Sind Sie das – zum Beispiel auf einem anderen Handy oder in einem anderen Browser?`;
   const ja = document.createElement('button');
   ja.type = 'button'; ja.id = 'btn-ich-bins'; ja.textContent = 'Ja, das bin ich';
   const nein = document.createElement('button');
@@ -122,7 +122,7 @@ function zeigeNamensfrage(name) {
   };
   nein.onclick = () => {
     box.remove();
-    $('anmelde-fehler').textContent = 'Dann ergänze bitte den ersten Buchstaben deines Nachnamens.';
+    $('anmelde-fehler').textContent = 'Dann ergänzen Sie bitte den ersten Buchstaben Ihres Nachnamens.';
     $('feld-initial').focus();
   };
 }
@@ -138,7 +138,7 @@ function verarbeite(n) {
     case 'willkommen':
       zustand.nr = n.nr;
       setzeName(n.name);
-      $('lobby-text').textContent = 'Du bist drin. Gleich geht\'s los – schau auf den Beamer.';
+      $('lobby-text').textContent = 'Sie sind drin. Gleich geht\'s los – schauen Sie auf den Beamer.';
       return;
     case 'turnier':
       zustand.turnier = n;
@@ -148,7 +148,7 @@ function verarbeite(n) {
     case 'ergebnis':
       if (zustand.netz && n.s === zustand.netz.id) zustand.ergebnis = n;
       return;
-    case 'namensfrage':   // gleicher Name schon im Raum: „Bist du das?“
+    case 'namensfrage':   // gleicher Name schon im Raum: „Sind Sie das?“
       zustand.verbindung?.beende();
       return zeigeNamensfrage(n.name);
     case 'uebernommen':   // „Ja, das bin ich“: dieses Handy spielt mit der Kennung des vorhandenen Eintrags weiter
@@ -166,7 +166,7 @@ function verarbeite(n) {
       zustand.verbindung?.beende();
       speicher.loesche(`kbs-id-${zustand.raum}`);
       zustand.id = neueId();
-      $('anmelde-fehler').textContent = 'Die Lehrkraft hat dich aus dem Raum genommen. Du kannst dich neu anmelden.';
+      $('anmelde-fehler').textContent = 'Die Lehrkraft hat Sie aus dem Raum genommen. Sie können sich neu anmelden.';
       return zeige('anmeldung');
   }
 }
@@ -178,12 +178,12 @@ function zeigePhase() {
   if (t.phase === 'siegerehrung') {
     beendeSpiel();
     return t.ichBinSieger
-      ? info('🏆', 'Du hast gewonnen!', 'Glückwunsch – du bist Turniersieger!')
-      : info('🏆', `${t.sieger} gewinnt!`, 'Applaus für den Turniersieger! Schau auf den Beamer.');
+      ? info('🏆', 'Sie haben gewonnen!', 'Glückwunsch – Sie sind Turniersieger!')
+      : info('🏆', `${t.sieger} gewinnt!`, 'Applaus für den Turniersieger! Schauen Sie auf den Beamer.');
   }
   if (t.phase === 'lobby') {
     beendeSpiel();
-    $('lobby-text').textContent = 'Du bist drin. Gleich geht\'s los – schau auf den Beamer.';
+    $('lobby-text').textContent = 'Sie sind drin. Gleich geht\'s los – schauen Sie auf den Beamer.';
     return zeige('lobby');
   }
   if (t.rolle === 'spieler') {
@@ -192,8 +192,8 @@ function zeigePhase() {
     return zeige('lobby');
   }
   beendeSpiel();
-  if (t.phase === 'finale') return info('🏆', 'Finale!', 'Schau auf den Beamer – wer holt sich den Pokal?');
-  return info('⏳', 'Das Turnier läuft schon', 'Beim nächsten Turnier bist du dabei. Schau solange auf den Beamer.');
+  if (t.phase === 'finale') return info('🏆', 'Finale!', 'Schauen Sie auf den Beamer – wer holt sich den Pokal?');
+  return info('⏳', 'Das Turnier läuft schon', 'Beim nächsten Turnier sind Sie dabei. Schauen Sie solange auf den Beamer.');
 }
 
 function info(bild, titel, text) {
@@ -245,7 +245,7 @@ async function starteSpiel(daten) {
   const ich = spiel.panzer.findIndex((p) => p.nr === zustand.nr);
   const p = spiel.panzer[ich];
   $('partie-name').textContent = daten.name;
-  $('meine-farbe').textContent = ich >= 0 ? `Du bist ${FARBNAMEN[ich]}` : '';
+  $('meine-farbe').textContent = ich >= 0 ? `Sie sind ${FARBNAMEN[ich]}` : '';
   $('meine-farbe').style.setProperty('--farbe', ich >= 0 ? `rgb(${SPIELERFARBEN[ich].join(',')})` : 'transparent');
   if (p) {
     $('winkel').value = p.kanone;
@@ -359,10 +359,10 @@ function aktualisiereAnzeige(spiel) {
     hinweis('🎯', 'Gleich geht\'s los!', 'Winkel und Kraft einstellen – alle 3 Sekunden wird automatisch gefeuert.');
   } else if (e) {
     const finale = e.art === 'finale';
-    if (e.sieger === zustand.nr) hinweis('🏆', finale ? 'Du bist Turniersieger!' : 'Du hast gewonnen!', finale ? 'Glückwunsch!' : 'Du bist im Finale – schau gleich auf den Beamer.');
+    if (e.sieger === zustand.nr) hinweis('🏆', finale ? 'Sie sind Turniersieger!' : 'Sie haben gewonnen!', finale ? 'Glückwunsch!' : 'Sie sind im Finale – schauen Sie gleich auf den Beamer.');
     else hinweis('🏆', `${e.name} gewinnt!`, finale ? 'Gleich kommt die Siegerehrung.' : 'Gleich kommt das Finale auf dem Beamer.');
   } else if (p && !p.aktiv) {
-    hinweis('💥', 'Du bist raus', 'Schau zu, wer gewinnt.');
+    hinweis('💥', 'Sie sind raus', 'Schauen Sie zu, wer gewinnt.');
   } else {
     $('spiel-hinweis').hidden = true;
   }

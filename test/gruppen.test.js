@@ -52,5 +52,5 @@ test('teileGruppen verteilt jeden Spieler genau einmal', () => {
 test('Beschreibung für den Beamer', () => {
   assert.equal(beschreibePlan(30), 'Qualifying: 8 Gruppen (6×4, 2×3) → Finale mit 8');
   assert.equal(beschreibePlan(5), 'Direkt ins Finale mit 5');
-  assert.equal(beschreibePlan(1), 'Warte auf mindestens 2 Spieler');
+  assert.equal(beschreibePlan(1), 'Es fehlen noch Spieler (mindestens 2)');
 });

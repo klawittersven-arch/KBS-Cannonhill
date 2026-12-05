@@ -78,8 +78,8 @@ $('anmelde-form').addEventListener('submit', (ereignis) => {
   const initial = $('feld-initial').value.trim();
   const fehler = $('anmelde-fehler');
   if (!/^\d{4}$/.test(raum)) return void (fehler.textContent = 'Der Raumcode hat 4 Ziffern – er steht am Beamer.');
-  if (!NAME_MUSTER.test(vorname)) return void (fehler.textContent = 'Bitte deinen Vornamen eingeben (nur Buchstaben).');
-  if (!/^\p{L}$/u.test(initial)) return void (fehler.textContent = 'Bitte den ersten Buchstaben deines Nachnamens eingeben.');
+  if (!NAME_MUSTER.test(vorname)) return void (fehler.textContent = 'Bitte Ihren Vornamen eingeben (nur Buchstaben).');
+  if (!/^\p{L}$/u.test(initial)) return void (fehler.textContent = 'Bitte den ersten Buchstaben Ihres Nachnamens eingeben.');
   fehler.textContent = '';
   if (raum !== zustand.raum) {
     zustand.raum = raum;
@@ -124,7 +124,7 @@ function verarbeite(n) {
     case 'willkommen':
       zustand.nr = n.nr;
       document.querySelectorAll('.mein-name').forEach((el) => (el.textContent = n.name));
-      $('lobby-text').textContent = 'Du bist drin. Schau auf den Beamer – gleich startet der Test.';
+      $('lobby-text').textContent = 'Sie sind drin. Schauen Sie auf den Beamer – gleich startet der Test.';
       if (zustand.abschnitt === 'anmeldung' || zustand.abschnitt === 'meldung') zeige('lobby');
       if (zustand.bench) sende({ typ: 'bench', daten: zustand.bench });
       else setTimeout(pruefeGeraet, 300);
@@ -143,7 +143,7 @@ function verarbeite(n) {
       zustand.verbindung?.beende();
       speicher.loesche(`kbs-netztest-id-${zustand.raum}`);
       zustand.id = neueId();
-      $('anmelde-fehler').textContent = 'Die Lehrkraft hat dich aus dem Raum genommen. Du kannst dich neu anmelden.';
+      $('anmelde-fehler').textContent = 'Die Lehrkraft hat Sie aus dem Raum genommen. Sie können sich neu anmelden.';
       return zeige('anmeldung');
   }
 }
@@ -221,7 +221,7 @@ function neuerLauf(gruppe) {
 function testStand(n) {
   if (n.phase === 'zuschauen') {
     if (!lauf || lauf.endTakt !== null) {
-      meldung('Test läuft gerade', 'Beim nächsten Durchgang bist du dabei. Schau solange auf den Beamer.');
+      meldung('Test läuft gerade', 'Beim nächsten Durchgang sind Sie dabei. Schauen Sie solange auf den Beamer.');
     }
     return;
   }

@@ -74,7 +74,7 @@ export function teileGruppen(spieler, modus = 'auto', zufall = Math.random) {
 /** Kurzbeschreibung für die Beamer-Anzeige, z. B. "Qualifying: 8 Gruppen (6×4, 2×3) → Finale mit 8". */
 export function beschreibePlan(anzahl, modus = 'auto') {
   const plan = planeTurnier(anzahl, modus);
-  if (plan.art === 'zuwenig') return 'Warte auf mindestens 2 Spieler';
+  if (plan.art === 'zuwenig') return 'Es fehlen noch Spieler (mindestens 2)';
   if (plan.art === 'direktfinale') return `Direkt ins Finale mit ${anzahl}`;
   const zaehler = new Map();
   for (const g of plan.groessen) zaehler.set(g, (zaehler.get(g) || 0) + 1);

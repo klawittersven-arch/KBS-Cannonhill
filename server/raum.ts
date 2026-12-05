@@ -138,10 +138,10 @@ export class Raum extends DurableObject<Env> {
       spieler.abbruecheGesamt++;
       if (this.test?.laeuft && this.gruppeVon(id)) spieler.abbruecheTest++;
     } else {
-      if (this.gesperrt) return this.lehneAb(ws, 'Der Raum ist gesperrt. Frag deine Lehrkraft.');
+      if (this.gesperrt) return this.lehneAb(ws, 'Der Raum ist gesperrt. Fragen Sie Ihre Lehrkraft.');
       if (this.spieler.size >= MAX_SPIELER) return this.lehneAb(ws, 'Der Raum ist voll.');
       const name = normalisiereName(n.vorname, n.initial);
-      if (!name) return this.lehneAb(ws, 'Bitte deinen Vornamen eingeben (nur Buchstaben).');
+      if (!name) return this.lehneAb(ws, 'Bitte Ihren Vornamen eingeben (nur Buchstaben).');
       spieler = {
         id,
         nr: this.naechsteNr++,
