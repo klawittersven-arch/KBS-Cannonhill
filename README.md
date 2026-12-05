@@ -27,7 +27,7 @@ der Beamer zeigt Lobby, Ergebnisse und das Finale. Grundlage ist das Spiel
 ## Turnier im Unterricht
 
 1. Am Lehrer-Laptop `https://<adresse>/beamer` öffnen und auf den Beamer legen (Vollbild: F11).
-2. Die SuS scannen den QR-Code und geben Vorname und ersten Buchstaben des Nachnamens ein.
+2. Die SuS scannen den QR-Code und geben Vorname und ersten Buchstaben des Nachnamens ein (der Vorname reicht; gibt es ihn schon, fragt das Handy „Bist du das?“ – **Ja** übernimmt den Eintrag, **Nein** bittet um den Buchstaben).
 3. Optional: **Alle Waffen aktivieren**, Wind, Wetter, Einteilung. Dann **Turnier starten**.
    - 2–8 SuS: alle spielen direkt das Finale am Beamer.
    - ab 9 SuS: Qualifying in Gruppen à 3–4 auf den Handys; der Beamer zeigt Stand und Gruppensieger.

@@ -1325,3 +1325,7 @@ body.vollbild {
     animation: none;
   }
 }
+
+/* Gleicher Name schon im Raum: „Bist du das?“ */
+.namensfrage { display: grid; gap: 8px; margin: 4px 0 8px; padding: 12px; border: 2px solid currentColor; border-radius: 12px; }
+.namensfrage p { margin: 0; }

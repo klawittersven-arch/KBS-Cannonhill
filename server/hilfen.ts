@@ -1,12 +1,13 @@
 // Prüfen und Aufräumen von Eingaben der Handys.
 
-/** "lena", "m" → "Lena M."; null bei ungültiger Eingabe. */
+/** "lena", "m" → "Lena M."; "lena", "" → "Lena" (Vorname reicht); null bei ungültiger Eingabe. */
 export function normalisiereName(vorname: unknown, initial: unknown): string | null {
-  if (typeof vorname !== 'string' || typeof initial !== 'string') return null;
+  if (typeof vorname !== 'string' || (initial !== undefined && typeof initial !== 'string')) return null;
   const v = vorname.normalize('NFC').replace(/\s+/g, ' ').trim();
-  const i = initial.normalize('NFC').trim();
-  if (!/^\p{L}[\p{L}' -]{0,14}$/u.test(v) || !/^\p{L}$/u.test(i)) return null;
-  return `${v.charAt(0).toLocaleUpperCase('de')}${v.slice(1)} ${i.toLocaleUpperCase('de')}.`;
+  const i = (initial ?? '').normalize('NFC').trim();
+  if (!/^\p{L}[\p{L}' -]{0,14}$/u.test(v) || (i && !/^\p{L}$/u.test(i)) || (!i && v.length < 2)) return null;
+  const gross = `${v.charAt(0).toLocaleUpperCase('de')}${v.slice(1)}`;
+  return i ? `${gross} ${i.toLocaleUpperCase('de')}.` : gross;
 }
 
 /** Übernimmt nur einfache Werte (Zahlen, kurze Texte, Wahrheitswerte), höchstens 2 Ebenen tief. */

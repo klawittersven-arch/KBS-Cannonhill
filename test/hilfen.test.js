@@ -7,11 +7,12 @@ test('Namen werden einheitlich geschrieben', () => {
   assert.equal(normalisiereName('  ümit  ', 'ö'), 'Ümit Ö.');
   assert.equal(normalisiereName('Anna-Lena', 'k'), 'Anna-Lena K.');
   assert.equal(normalisiereName('Jean  Luc', 'd'), 'Jean Luc D.');
+  assert.equal(normalisiereName('lena', ''), 'Lena');   // Vorname reicht
 });
 
 test('ungültige Namen werden abgelehnt', () => {
   assert.equal(normalisiereName('', 'm'), null);
-  assert.equal(normalisiereName('Lena', ''), null);
+  assert.equal(normalisiereName('L', ''), null);
   assert.equal(normalisiereName('Lena', 'MM'), null);
   assert.equal(normalisiereName('<script>', 'x'), null);
   assert.equal(normalisiereName('Lena123', 'm'), null);

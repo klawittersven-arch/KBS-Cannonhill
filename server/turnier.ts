@@ -142,16 +142,32 @@ export class Turnier extends DurableObject<Env> {
       if (spieler.ws && spieler.ws !== ws) spieler.ws.close(4003, 'Neu verbunden');
       spieler.ws = ws;
     } else {
-      if (this.gesperrt) return this.lehneAb(ws, 'Der Raum ist gesperrt. Frag deine Lehrkraft.');
-      if (this.spieler.size >= MAX_SPIELER) return this.lehneAb(ws, 'Der Raum ist voll.');
       const name = normalisiereName(n.vorname, n.initial);
-      if (!name) return this.lehneAb(ws, 'Bitte Vorname und Anfangsbuchstaben des Nachnamens eingeben.');
-      spieler = { id, nr: this.naechsteNr++, name: this.eindeutigerName(name), ws };
-      this.spieler.set(id, spieler);
+      // Gleicher Name schon im Raum (anderes Handy, anderer Browser …)? Neue Handy-Seiten (frage) fragen
+      // „Bist du das?“ – Ja (bestaetigt) → dieses Handy übernimmt den vorhandenen Eintrag, auch im gesperrten Raum.
+      const klein = name?.toLocaleLowerCase('de');
+      const gleich = name && n.frage === true ? [...this.spieler.values()].find((s) => s.name.toLocaleLowerCase('de') === klein) : undefined;
+      if (gleich && n.bestaetigt !== true) {
+        sende(ws, { typ: 'namensfrage', name: gleich.name });
+        ws.close(4005, 'namensfrage');
+        return null;
+      }
+      if (gleich) {
+        spieler = gleich;
+        if (spieler.ws && spieler.ws !== ws) spieler.ws.close(4003, 'Neu verbunden');
+        spieler.ws = ws;
+        sende(ws, { typ: 'uebernommen', id: spieler.id });
+      } else {
+        if (this.gesperrt) return this.lehneAb(ws, 'Der Raum ist gesperrt. Frag deine Lehrkraft.');
+        if (this.spieler.size >= MAX_SPIELER) return this.lehneAb(ws, 'Der Raum ist voll.');
+        if (!name) return this.lehneAb(ws, 'Bitte deinen Vornamen eingeben (nur Buchstaben).');
+        spieler = { id, nr: this.naechsteNr++, name: this.eindeutigerName(name), ws };
+        this.spieler.set(id, spieler);
+      }
     }
     sende(ws, { typ: 'willkommen', nr: spieler.nr, name: spieler.name });
     this.sendeTurnier(spieler);
-    const partie = this.laufendePartieVon(id);
+    const partie = this.laufendePartieVon(spieler.id);
     if (partie) this.sendeSpiel(ws, partie);
     this.standBald();
     return { art: 'handy', spieler };

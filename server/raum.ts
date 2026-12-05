@@ -141,7 +141,7 @@ export class Raum extends DurableObject<Env> {
       if (this.gesperrt) return this.lehneAb(ws, 'Der Raum ist gesperrt. Frag deine Lehrkraft.');
       if (this.spieler.size >= MAX_SPIELER) return this.lehneAb(ws, 'Der Raum ist voll.');
       const name = normalisiereName(n.vorname, n.initial);
-      if (!name) return this.lehneAb(ws, 'Bitte Vorname und Anfangsbuchstaben des Nachnamens eingeben.');
+      if (!name) return this.lehneAb(ws, 'Bitte deinen Vornamen eingeben (nur Buchstaben).');
       spieler = {
         id,
         nr: this.naechsteNr++,

@@ -39,7 +39,7 @@ function start() {
   $('feld-vorname').value = speicher.lies('kbs-vorname') || '';
   $('feld-initial').value = speicher.lies('kbs-initial') || '';
   const gespeicherteId = /^\d{4}$/.test(zustand.raum) ? speicher.lies(`kbs-id-${zustand.raum}`) : null;
-  if (gespeicherteId && $('feld-vorname').value && $('feld-initial').value) {
+  if (gespeicherteId && $('feld-vorname').value) {
     zustand.id = gespeicherteId;
     halteWach();
     tritBei($('feld-vorname').value, $('feld-initial').value);
@@ -56,7 +56,10 @@ $('anmelde-form').addEventListener('submit', (ereignis) => {
   const fehler = $('anmelde-fehler');
   if (!/^\d{4}$/.test(raum)) return void (fehler.textContent = 'Der Raumcode hat 4 Ziffern – er steht am Beamer.');
   if (!NAME_MUSTER.test(vorname)) return void (fehler.textContent = 'Bitte deinen Vornamen eingeben (nur Buchstaben).');
-  if (!/^\p{L}$/u.test(initial)) return void (fehler.textContent = 'Bitte den ersten Buchstaben deines Nachnamens eingeben.');
+  // Anfangsbuchstabe freiwillig – nötig nur, wenn es den Vornamen schon gibt (dann fragt der Server nach)
+  if (initial && !/^\p{L}$/u.test(initial)) return void (fehler.textContent = 'Vom Nachnamen bitte nur den ersten Buchstaben.');
+  if (!initial && vorname.length < 2) return void (fehler.textContent = 'Bitte deinen Vornamen eingeben (nur Buchstaben).');
+  $('namensfrage')?.remove();
   fehler.textContent = '';
   if (raum !== zustand.raum) {
     zustand.raum = raum;
@@ -71,9 +74,9 @@ $('anmelde-form').addEventListener('submit', (ereignis) => {
   tritBei(vorname, initial);
 });
 
-function tritBei(vorname, initial) {
+function tritBei(vorname, initial, bestaetigt = false) {
   speicher.schreib(`kbs-id-${zustand.raum}`, zustand.id);
-  setzeName(`${vorname} ${initial.toUpperCase()}.`);
+  setzeName(initial ? `${vorname} ${initial.toUpperCase()}.` : vorname);
   $('lobby-text').textContent = 'Verbinde …';
   zeige('lobby');
   zustand.verbindung?.beende();
@@ -81,7 +84,7 @@ function tritBei(vorname, initial) {
     pfad: `/spiel/${zustand.raum}`,
     beimOeffnen: () => {
       zustand.letzteAntwort = performance.now();
-      sende({ typ: 'hallo', rolle: 'handy', id: zustand.id, vorname, initial });
+      sende({ typ: 'hallo', rolle: 'handy', id: zustand.id, vorname, initial, frage: true, bestaetigt });
     },
     beiNachricht: verarbeite,
     beiStatus: (status) => ($('verbindung').className = `punkt ${status}`),
@@ -95,6 +98,33 @@ function sende(nachricht) {
 function setzeName(name) {
   zustand.name = name;
   document.querySelectorAll('.mein-name').forEach((el) => (el.textContent = name));
+}
+
+// Den Namen gibt es schon: dieselbe Person (anderes Handy, anderer Browser) – oder jemand anderes?
+function zeigeNamensfrage(name) {
+  zeige('anmeldung');
+  $('anmelde-fehler').textContent = '';
+  $('namensfrage')?.remove();
+  const box = document.createElement('div');
+  box.id = 'namensfrage';
+  box.className = 'namensfrage';
+  const text = document.createElement('p');
+  text.textContent = `„${name}“ ist schon dabei. Bist du das – zum Beispiel auf einem anderen Handy oder in einem anderen Browser?`;
+  const ja = document.createElement('button');
+  ja.type = 'button'; ja.id = 'btn-ich-bins'; ja.textContent = 'Ja, das bin ich';
+  const nein = document.createElement('button');
+  nein.type = 'button'; nein.id = 'btn-andere'; nein.className = 'leise'; nein.textContent = 'Nein, ich bin jemand anderes';
+  box.append(text, ja, nein);
+  $('anmelde-fehler').before(box);
+  ja.onclick = () => {
+    box.remove();
+    tritBei($('feld-vorname').value.replace(/\s+/g, ' ').trim(), $('feld-initial').value.trim(), true);
+  };
+  nein.onclick = () => {
+    box.remove();
+    $('anmelde-fehler').textContent = 'Dann ergänze bitte den ersten Buchstaben deines Nachnamens.';
+    $('feld-initial').focus();
+  };
 }
 
 // --- Nachrichten vom Server ---------------------------------------------------------
@@ -117,6 +147,15 @@ function verarbeite(n) {
       return starteSpiel(n);
     case 'ergebnis':
       if (zustand.netz && n.s === zustand.netz.id) zustand.ergebnis = n;
+      return;
+    case 'namensfrage':   // gleicher Name schon im Raum: „Bist du das?“
+      zustand.verbindung?.beende();
+      return zeigeNamensfrage(n.name);
+    case 'uebernommen':   // „Ja, das bin ich“: dieses Handy spielt mit der Kennung des vorhandenen Eintrags weiter
+      if (typeof n.id === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(n.id)) {
+        zustand.id = n.id;
+        speicher.schreib(`kbs-id-${zustand.raum}`, n.id);
+      }
       return;
     case 'abgelehnt':
       zustand.verbindung?.beende();
